@@ -252,13 +252,13 @@ namespace tidlrt_wrapper
             std::vector<sTIDLRT_Tensor_t>           m_inTensor;
 
             /** @brief Array of pointers to input tensor structures */
-            sTIDLRT_Tensor_t                        *m_inTensorPtr[TIDL_MAX_ALG_IN_BUFS];
+            sTIDLRT_Tensor_t                        *m_inTensorPtr[TIDL_IO_MAX_ALG_IN_BUFS];
 
             /** @brief Vector of output tensor structures for TIDL Runtime */
             std::vector<sTIDLRT_Tensor_t>           m_outTensor;
 
             /** @brief Array of pointers to output tensor structures */
-            sTIDLRT_Tensor_t                        *m_outTensorPtr[TIDL_MAX_ALG_OUT_BUFS];
+            sTIDLRT_Tensor_t                        *m_outTensorPtr[TIDL_IO_MAX_ALG_OUT_BUFS];
 
             /** @brief Number of input tensors in the model */
             int32_t                                 m_numInputs;

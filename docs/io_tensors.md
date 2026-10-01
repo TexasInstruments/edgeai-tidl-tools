@@ -33,10 +33,10 @@ The following constants and enumerations are defined in `itidl_io.h` (present in
 
 | Constant | Value | Description |
 |----------|-------|-------------|
-| `TIDL_STRING_SIZE` | 512 | Maximum size of strings (e.g., tensor names) |
-| `TIDL_MAX_ALG_IN_BUFS` | 32 | Maximum number of input buffers |
-| `TIDL_MAX_ALG_OUT_BUFS` | 128 | Maximum number of output buffers |
-| `TIDL_IO_MAX_NUM_CORES` | 4 | Maximum number of cores |
+| `TIDL_STRING_SIZE` | 512 | Maximum size of strings (e.g., tensor names) that sTIDL_IOBufDesc_t can represent |
+| `TIDL_IO_MAX_ALG_IN_BUFS` | 128 | Maximum number of input buffers that sTIDL_IOBufDesc_t can represent |
+| `TIDL_IO_MAX_ALG_OUT_BUFS` | 128 | Maximum number of output buffers that sTIDL_IOBufDesc_t can represent |
+| `TIDL_IO_MAX_NUM_CORES` | 4 | Maximum number of cores that sTIDL_IOBufDesc_t can represent |
 
 #### eTIDL_ElementType
 
@@ -88,52 +88,52 @@ The `sTIDL_IOBufDesc_t` structure is defined in `itidl_io.h` (present inside tid
 | `numVirtualCores` | `int32_t` | Number of virtual cores from application point of view for a given mode of implementation |
 | `numSuperBatches` | `int32_t` | Number of times batch processing call needs to be invoked in multi core devices |
 | `inferenceMode` | `int32_t` | TIDL inference implementation mode (ref: eTIDL_inferenceMode) |
-| `inDataFormat` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Input Tensor format (ref: eTIDL_inDataFormat) |
-| `inResizeType` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Used internally and not expected to be parsed by application |
-| `resizeWidth` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Used internally and not expected to be parsed by application |
-| `resizeHeight` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Used internally and not expected to be parsed by application |
-| `inWidth` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Width of each input buffer |
-| `inHeight` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Height of each input buffer |
-| `inNumChannels` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Number of channels in each input buffer |
-| `inDIM2` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | DIM2 dimension of each input buffer |
-| `inDIM1` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | DIM1 dimension of each input buffer |
-| `inChannelPitch` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Minimum Channel pitch for the input tensor |
-| `inNumBatches` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Number of Batches in each input buffer |
-| `inPadL` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Left zero padding required for each input buffer |
-| `inPadT` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Top zero padding required for each input buffer |
-| `inPadR` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Right zero padding required for each input buffer |
-| `inPadB` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Bottom zero padding required for each input buffer |
-| `inPadCh` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Number of extra channels required in each input buffer |
-| `rawDataInElementType` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Element type of each input data buffer (ref: eTIDL_ElementType) |
-| `inElementType` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Element type of each input buffer (ref: eTIDL_ElementType) |
-| `inZeroPoint` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Zero Point of each input data buffer |
-| `inLayout` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Data Layout of each input data buffer (ref: eTIDL_TensorLayout) |
-| `inDataId` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Data ID as per Net structure for each input buffer |
-| `inTensorScale` | `float32_tidl[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Tensor scale for input data |
-| `inDataName` | `int8_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS][TIDL_STRING_SIZE]` | In Tensor name in the original input networks |
-| `inBufSize` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Expected input buffer size (elements) of each input |
-| `outWidth` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Width of each output buffer |
-| `outHeight` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Height of each output buffer |
-| `outDIM2` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | DIM2 dimension of each output buffer |
-| `outDIM1` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | DIM1 dimension of each output buffer |
-| `outNumChannels` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Number of channels in each output buffer |
-| `outChannelPitch` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Channel pitch for the output tensor |
-| `outNumBatches` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Number of Batches in each output buffer |
-| `outPadL` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Left zero padding required for each output buffer |
-| `outPadT` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Top zero padding required for each output buffer |
-| `outPadR` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Right zero padding required for each output buffer |
-| `outPadB` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Bottom zero padding required for each output buffer |
-| `outPadCh` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Number of extra channels required in each output buffer |
-| `outElementType` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Element type of each output buffer (ref: eTIDL_ElementType) |
-| `outDataId` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Data ID as per Net structure for each output buffer |
-| `outDataName` | `int8_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS][TIDL_STRING_SIZE]` | Out Tensor name in the original input networks |
-| `outTensorScale` | `float32_tidl[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | TensorScale of each input data buffer |
-| `outZeroPoint` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Zero Point of each input data buffer |
-| `outLayout` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Data Layout of each input data buffer (ref: eTIDL_TensorLayout) |
-| `outBufSize` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Expected input buffer size (elements) of each output |
-| `numValidTensorDims` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Number of valid dimensions in the output tensor (ONNX) |
-| `inIsDynamic` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_IN_BUFS]` | Flag to indicate is the input tensor(s) is dynamic |
-| `outIsDynamic` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_MAX_ALG_OUT_BUFS]` | Flag to indicate is the output tensor(s) is dynamic |
+| `inDataFormat` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Input Tensor format (ref: eTIDL_inDataFormat) |
+| `inResizeType` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Used internally and not expected to be parsed by application |
+| `resizeWidth` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Used internally and not expected to be parsed by application |
+| `resizeHeight` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Used internally and not expected to be parsed by application |
+| `inWidth` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Width of each input buffer |
+| `inHeight` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Height of each input buffer |
+| `inNumChannels` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Number of channels in each input buffer |
+| `inDIM2` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | DIM2 dimension of each input buffer |
+| `inDIM1` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | DIM1 dimension of each input buffer |
+| `inChannelPitch` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Minimum Channel pitch for the input tensor |
+| `inNumBatches` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Number of Batches in each input buffer |
+| `inPadL` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Left zero padding required for each input buffer |
+| `inPadT` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Top zero padding required for each input buffer |
+| `inPadR` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Right zero padding required for each input buffer |
+| `inPadB` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Bottom zero padding required for each input buffer |
+| `inPadCh` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Number of extra channels required in each input buffer |
+| `rawDataInElementType` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Element type of each input data buffer (ref: eTIDL_ElementType) |
+| `inElementType` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Element type of each input buffer (ref: eTIDL_ElementType) |
+| `inZeroPoint` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Zero Point of each input data buffer |
+| `inLayout` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Data Layout of each input data buffer (ref: eTIDL_TensorLayout) |
+| `inDataId` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Data ID as per Net structure for each input buffer |
+| `inTensorScale` | `float32_tidl[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Tensor scale for input data |
+| `inDataName` | `int8_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS][TIDL_STRING_SIZE]` | In Tensor name in the original input networks |
+| `inBufSize` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Expected input buffer size (elements) of each input |
+| `outWidth` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Width of each output buffer |
+| `outHeight` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Height of each output buffer |
+| `outDIM2` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | DIM2 dimension of each output buffer |
+| `outDIM1` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | DIM1 dimension of each output buffer |
+| `outNumChannels` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Number of channels in each output buffer |
+| `outChannelPitch` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Channel pitch for the output tensor |
+| `outNumBatches` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Number of Batches in each output buffer |
+| `outPadL` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Left zero padding required for each output buffer |
+| `outPadT` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Top zero padding required for each output buffer |
+| `outPadR` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Right zero padding required for each output buffer |
+| `outPadB` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Bottom zero padding required for each output buffer |
+| `outPadCh` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Number of extra channels required in each output buffer |
+| `outElementType` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Element type of each output buffer (ref: eTIDL_ElementType) |
+| `outDataId` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Data ID as per Net structure for each output buffer |
+| `outDataName` | `int8_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS][TIDL_STRING_SIZE]` | Out Tensor name in the original input networks |
+| `outTensorScale` | `float32_tidl[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | TensorScale of each input data buffer |
+| `outZeroPoint` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Zero Point of each input data buffer |
+| `outLayout` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Data Layout of each input data buffer (ref: eTIDL_TensorLayout) |
+| `outBufSize` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Expected input buffer size (elements) of each output |
+| `numValidTensorDims` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Number of valid dimensions in the output tensor (ONNX) |
+| `inIsDynamic` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_IN_BUFS]` | Flag to indicate is the input tensor(s) is dynamic |
+| `outIsDynamic` | `int32_t[TIDL_IO_MAX_NUM_CORES * TIDL_IO_MAX_ALG_OUT_BUFS]` | Flag to indicate is the output tensor(s) is dynamic |
 
 ### Why do I see input/output buffer size requirement more than my model?
 
