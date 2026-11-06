@@ -14,6 +14,7 @@ def pytest_addoption(parser):
 
     parser.addoption("--run-infer", action="store_true", default=False, help='Run Inference')
     parser.addoption("--disable-tidl-offload", action="store_true", help='Disable TIDL Offload')
+    parser.addoption("--only-fully-offloaded", action="store_true", default=False, help='Only run models that are fully offloaded to TIDL hardware. Skip partially offloaded models. Only applicable during inference (--run-infer). Reads offload status from offload_status.txt saved during compilation.')
 
     parser.addoption("--artifacts-dir", type=str, default=None, help='Directory to store/use compiled models artifacts. Default ./model-artifacts')
     parser.addoption("--trace-base-dir", type=str, default=None, help='Base directory for inference trace dumps. Traces are written to <trace-base-dir>/<test_name>/. Only active during inference (--run-infer).')
@@ -73,6 +74,7 @@ def pytest_runtest_makereport(item, call):
     report.post_proc_metrics = "-"
     report.plot_data = None
     report.perf_metrics = None
+    report.artifacts_path = None
 
     runtime = "onnxrt"
     if hasattr(report, 'capstdout') and report.capstdout:
@@ -194,6 +196,11 @@ def pytest_runtest_makereport(item, call):
             if _wall_time_match:
                 report.perf_metrics = {'wall_time': _wall_time_match.group(1).strip()}
 
+        # Get artifacts path
+        _artifacts_path_match = re.search(r'ARTIFACTS_PATH:\s*(\S+)', _stdout_tidl)
+        if _artifacts_path_match:
+            report.artifacts_path = _artifacts_path_match.group(1).strip()
+
         # Extract plot data from the output
         plot_data_regex = re.search(r'PLOT_BASE_64_PATH: (.+?)(?:\n|$)', report.capstdout)
         if plot_data_regex:
@@ -285,6 +292,13 @@ def pytest_html_results_table_row(report, cells):
 
         offload_div = html.div(html.p(offload_text, style="margin: 0;"))
         cells.insert(2, html.td(offload_div))
+
+        if (report.artifacts_path):
+            try:
+                with open (os.path.join(report.artifacts_path,".offload_status.txt"), "w+") as f:
+                    f.write(offload_text)
+            except:
+                pass
 
     # Add performance metrics
     if hasattr(report, 'perf_metrics') and report.perf_metrics:

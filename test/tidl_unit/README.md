@@ -42,6 +42,7 @@ pip install -r requirements.txt
 - `--models`: Filter models in the provided config files
 - `--run-infer`: Run in inference mode (default is compilation mode)
 - `--disable-tidl-offload`: Disable TIDL offload
+- `--only-fully-offloaded`: Only run models that are fully offloaded to TIDL hardware. Skip partially offloaded models. Only applicable during inference (`--run-infer`). Reads offload status from `.offload_status.txt` saved during compilation.
 - `--artifacts-dir`: Directory to store/use compiled models artifacts. (default: `./model-artifacts/<soc>/<runtime>/<tensor_bits>/`)
 - `--trace-base-dir`: Base directory for inference trace dumps. When set, traces are written to `<trace-base-dir>/<model_name>/` and `debug_level` is automatically set to 4. Only active during inference (`--run-infer`).
 - `--reports-dir`: Directory to store resultant reports. (default: `./reports`)
@@ -171,6 +172,7 @@ HTML test reports are generated in the reports directory (specified by `--report
 - For models with multiple inputs or expected outputs defined in config, note that only the first input/output will be used for testing
 - When using `--force-runtime`, ensure compatibility with the model format: ONNX models (.onnx) support 'onnxrt', 'tidlrt', or 'tvmrt', while TFLite models (.tflite) only support 'tflitert'
 - Model compilation is not supported on SoC platforms. You must compile models on an x86 machine first and then transfer the model artifacts to the SoC for inference testing.
+- The `--only-fully-offloaded` flag reads `.offload_status.txt` in the model artifacts directory which is saved by this framework during model-compilation run.
 
 ## Troubleshooting
 

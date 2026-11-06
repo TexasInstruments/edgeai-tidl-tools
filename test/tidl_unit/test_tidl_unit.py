@@ -6,7 +6,7 @@ import glob
 import shutil
 import numpy as np
 import matplotlib.pyplot as plt
-from multiprocessing import Process
+from multiprocessing import Process, Queue
 from typing import List, Dict, Tuple, Any, Union
 import yaml
 import platform
@@ -96,6 +96,10 @@ def keep_full_model_artifacts(pytestconfig):
 @pytest.fixture(scope="session")
 def trace_base_dir(pytestconfig):
     return pytestconfig.getoption("trace_base_dir")
+
+@pytest.fixture(scope="session")
+def only_fully_offloaded(pytestconfig):
+    return pytestconfig.getoption("only_fully_offloaded")
 
 def get_models_from_configs(config_files: List[str], model_filters: List[str] = None) -> List[str]:
     """
@@ -189,7 +193,8 @@ def test_tidl_unit(model_name: str,
                   timeout: int,
                   num_frames: int,
                   keep_full_model_artifacts: bool,
-                  trace_base_dir: str):
+                  trace_base_dir: str,
+                  only_fully_offloaded: bool):
     """
     Test function that runs tests for models defined in config files using basic_example.py's run() function.
 
@@ -264,7 +269,8 @@ def test_tidl_unit(model_name: str,
             timeout=timeout,
             num_frames=num_frames,
             keep_full_model_artifacts=keep_full_model_artifacts,
-            trace_base_dir=trace_base_dir
+            trace_base_dir=trace_base_dir,
+            only_fully_offloaded=only_fully_offloaded
         )
     else:
         perform_test_subprocess(
@@ -283,7 +289,8 @@ def test_tidl_unit(model_name: str,
             exit_on_critical_error=exit_on_critical_error,
             num_frames=num_frames,
             keep_full_model_artifacts=keep_full_model_artifacts,
-            trace_base_dir=trace_base_dir
+            trace_base_dir=trace_base_dir,
+            only_fully_offloaded=only_fully_offloaded
         )
 
 def perform_test_subprocess(**kwargs):
@@ -292,15 +299,21 @@ def perform_test_subprocess(**kwargs):
     """
     # Set default temp buffer directory
     temp_buffer_dir = "/dev/shm"
-    
+
     # Check if a custom temp buffer directory is specified in options
     options = kwargs.get('options', {})
     if "advanced_options:temp_buffer_dir" in options:
         temp_buffer_dir = options["advanced_options:temp_buffer_dir"]
 
+    # Queue used by the child to report a skip reason back to the parent, since
+    # pytest.skip() raised inside the child process is not caught by pytest and
+    # just crashes the child with a nonzero exit code.
+    skip_queue = Queue()
+    kwargs['skip_queue'] = skip_queue
+
     p = Process(target=perform_test_oneprocess, kwargs=kwargs)
     p.start()
-    
+
     timeout = kwargs.get('timeout', 300)
     p.join(timeout=timeout*0.90)
     if p.is_alive():
@@ -308,6 +321,9 @@ def perform_test_subprocess(**kwargs):
         print("PROCESS TIMED OUT")
         for f in glob.glob(f"{temp_buffer_dir}/vashm_buff_*"):
             os.remove(f)
+
+    if not skip_queue.empty():
+        pytest.skip(skip_queue.get())
 
     assert p.exitcode == 0, f"Received nonzero exit code: {p.exitcode}"
 
@@ -329,7 +345,9 @@ def perform_test_oneprocess(**kwargs):
     num_frames = kwargs.get('num_frames', None)
     keep_full_model_artifacts = kwargs.get('keep_full_model_artifacts', False)
     trace_base_dir = kwargs.get('trace_base_dir', None)
-    
+    only_fully_offloaded = kwargs.get('only_fully_offloaded', False)
+    skip_queue = kwargs.get('skip_queue', None)
+
     # Determine which config file contains the model
     config_file = None
     config_data = None
@@ -460,10 +478,28 @@ def perform_test_oneprocess(**kwargs):
         
         # Clean up artifacts directory for compilation
         if not run_infer and not disable_tidl_offload:
+            print(f"ARTIFACTS_PATH: {artifacts_path}")
             try:
                 shutil.rmtree(artifacts_parent_path, ignore_errors=True)
             except Exception as e:
                 print(f"[WARNING] Failed to clean up artifacts directory: {e}")
+
+        # Skip models which are not fully offloaded if only_fully_offloaded is true
+        if only_fully_offloaded and run_infer and not disable_tidl_offload:
+            offload_status_file = os.path.join(artifacts_path, ".offload_status.txt")
+            if os.path.isfile(offload_status_file):
+                with open(offload_status_file, 'r') as f:
+                    offload_text = f.read().strip()
+                    if not offload_text.startswith("ALL"):
+                        skip_reason = f"Model {model_name} is not fully offloaded (offload status: {offload_text}). Skipping due to --only-fully-offloaded flag."
+                        if skip_queue is not None:
+                            skip_queue.put(skip_reason)
+                            sys.exit(0)
+                        else:
+                            pytest.skip(skip_reason)
+            else:
+                print(f"[WARN] Offload status file not found at {offload_status_file}. Cannot verify offload status.")
+
 
         # Run the model using basic_example.py's run() function with the modified config
         _run_start = time.monotonic()
@@ -532,7 +568,7 @@ def perform_test_oneprocess(**kwargs):
                         new_config['models'][model_name]['runtime'] = "onnxrt"
                     else:
                         new_config['models'][model_name]['runtime'] = "tflitert"
-      
+
                 new_config['models'][model_name]['num_frames'] = 1
                 _, reference_outputs = run(
                     config=new_config,
