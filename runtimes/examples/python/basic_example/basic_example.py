@@ -282,7 +282,7 @@ def run(config,
             options.update(info.get("infer_options", {}))
 
         # Run shape inference for ONNX model compilation
-        if compile == True and info["path"].endswith("onnx"):
+        if (compile == True or disable_tidl_offload) and info["path"].endswith("onnx"):
             import onnx
             print(f"[INFO] [{model}] : Running shape inference")
             onnx.shape_inference.infer_shapes_path(info["path"], info["path"])
