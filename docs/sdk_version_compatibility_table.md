@@ -95,7 +95,7 @@ In the edgeai-tidl-tools version format `MAJOR_MINOR_PATCH_BUILD`:
 - **`11_01_06_00`** - [Default](#default)
 
 > These releases have been validated on:
-> - AM62A - PSDK LINUX 11.01.07.05
+> - AM62A - PSDK LINUX 11.01.07.05, PSDK LINUX 11.02.00.03 and PSDK LINUX 11.03.00.03
 > - J722S \| TDA4AEN \| AM67A - PSDK LINUX 11.01.00.03 / PSDK RTOS 11.01.00.04
 > - J721E \| TDA4VM           - PSDK LINUX 11.01.00.03 / PSDK RTOS 11.01.00.04 
 > - J721S2 \| TDA4VL \| AM68A - PSDK LINUX 11.01.00.03 / PSDK RTOS 11.01.00.04 
