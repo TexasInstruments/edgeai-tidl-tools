@@ -38,6 +38,8 @@ The following constants and enumerations are defined in `itidl_io.h` (present in
 | `TIDL_IO_MAX_ALG_OUT_BUFS` | 128 | Maximum number of output buffers that sTIDL_IOBufDesc_t can represent |
 | `TIDL_IO_MAX_NUM_CORES` | 4 | Maximum number of cores that sTIDL_IOBufDesc_t can represent |
 
+> **Note:** In releases 11_02_xx_xx and older, the constants for maximun input buffer and output buffer that sTIDL_IOBufDesc_t can represent were named `TIDL_MAX_ALG_IN_BUFS` (value 32) and `TIDL_MAX_ALG_OUT_BUFS` (value 128). 
+
 #### eTIDL_ElementType
 
 | Type | Value | Description |

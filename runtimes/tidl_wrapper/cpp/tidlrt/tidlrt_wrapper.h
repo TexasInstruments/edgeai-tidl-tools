@@ -72,6 +72,24 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "itidl_io.h"
 #include "dltensor.h"
 
+/*
+ * itidl_io.h defines max in and out bufs the IO descriptor structure contains
+ * For releases > 11_02_xx_xx this has been changed to TIDL_IO_MAX_ALG_IN_BUFS and 
+ * TIDL_IO_MAX_ALG_OUT_BUFS. This maintains compatibility with both newer and
+ * older macros defined in itidl_io.h
+ */ 
+#ifdef TIDL_IO_MAX_ALG_IN_BUFS
+#define TIDLRT_WRAPPER_MAX_ALG_IN_BUFS  TIDL_IO_MAX_ALG_IN_BUFS
+#else
+#define TIDLRT_WRAPPER_MAX_ALG_IN_BUFS  TIDL_MAX_ALG_IN_BUFS
+#endif
+
+#ifdef TIDL_IO_MAX_ALG_OUT_BUFS
+#define TIDLRT_WRAPPER_MAX_ALG_OUT_BUFS TIDL_IO_MAX_ALG_OUT_BUFS
+#else
+#define TIDLRT_WRAPPER_MAX_ALG_OUT_BUFS TIDL_MAX_ALG_OUT_BUFS
+#endif
+
 using namespace dl_tensor;
 
 namespace tidlrt_wrapper
@@ -252,13 +270,13 @@ namespace tidlrt_wrapper
             std::vector<sTIDLRT_Tensor_t>           m_inTensor;
 
             /** @brief Array of pointers to input tensor structures */
-            sTIDLRT_Tensor_t                        *m_inTensorPtr[TIDL_IO_MAX_ALG_IN_BUFS];
+            sTIDLRT_Tensor_t                        *m_inTensorPtr[TIDLRT_WRAPPER_MAX_ALG_IN_BUFS];
 
             /** @brief Vector of output tensor structures for TIDL Runtime */
             std::vector<sTIDLRT_Tensor_t>           m_outTensor;
 
             /** @brief Array of pointers to output tensor structures */
-            sTIDLRT_Tensor_t                        *m_outTensorPtr[TIDL_IO_MAX_ALG_OUT_BUFS];
+            sTIDLRT_Tensor_t                        *m_outTensorPtr[TIDLRT_WRAPPER_MAX_ALG_OUT_BUFS];
 
             /** @brief Number of input tensors in the model */
             int32_t                                 m_numInputs;
