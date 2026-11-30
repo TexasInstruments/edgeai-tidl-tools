@@ -65,6 +65,12 @@ import onnx
 import numpy as np
 
 
+def _even_split(total, n):
+    """Split `total` into `n` non-negative ints summing to `total`, remainder front-loaded."""
+    base, extra = divmod(total, n)
+    return [base + 1 if k < extra else base for k in range(n)]
+
+
 def tidl_convert_maxpool_to_cascaded_maxpool(graph: gs.Graph, onnx_graph: onnx.GraphProto):
     """
     Convert large MaxPool kernels (>3x3) to cascaded 3x3 and 2x2 layers.
@@ -176,11 +182,20 @@ def tidl_convert_maxpool_to_cascaded_maxpool(graph: gs.Graph, onnx_graph: onnx.G
             base_attrs["storage_order"] = maxpool.attrs["storage_order"]  # Any value is OK
 
 
-        # Check if padding >= 3, if so, add explicit Pad layer before MaxPool
-        # This avoids errors when padding is too large for cascaded MaxPool
+        # Distribute the original padding evenly across all stride-1 layers in the cascade.
+        # A stride-2 layer (when present) is always last and never carries padding, since
+        # padding a downsampling layer would misalign its output versus the original kernel.
+        pad_eligible_layers = [i for i in range(num_3x3_layers) if stride_sequence[i] == 1]
+        n_pad_layers = len(pad_eligible_layers)
+
+        pad_splits = [_even_split(orig_pads[c], n_pad_layers) for c in range(4)]
+        max_layer_pad = max(split[0] for split in pad_splits)
+
+        # If the per-layer padding would exceed what a 3x3 kernel can validly hold (pad < kernel
+        # size), fall back to a single explicit Pad layer carrying all the padding before the cascade.
         pad_output = None
-        if orig_padding >= 3:
-            logging.debug(f"Padding {orig_padding} >= 3, adding explicit Pad layer before MaxPool")
+        if max_layer_pad >= 3:
+            logging.debug(f"Even-split padding {max_layer_pad} >= 3, adding explicit Pad layer before MaxPool")
 
             # Get ONNX opset version
             opset_version = graph.opset
@@ -227,13 +242,19 @@ def tidl_convert_maxpool_to_cascaded_maxpool(graph: gs.Graph, onnx_graph: onnx.G
 
             graph.nodes.append(pad_node)
             maxpool.inputs = [pad_output]
-            orig_pads = [0, 0, 0, 0]  # Reset padding for cascaded MaxPool layers
+            layer_pads = [[0, 0, 0, 0] for _ in range(num_3x3_layers)]
+        else:
+            # Map each eligible layer's even share of padding back onto its layer index;
+            # the stride-2 layer and any 2x2 final layer never carry padding.
+            layer_pads = [[0, 0, 0, 0] for _ in range(num_3x3_layers)]
+            for k, i in enumerate(pad_eligible_layers):
+                layer_pads[i] = [pad_splits[c][k] for c in range(4)]
 
         # Modify first layer
         first_layer_attrs = base_attrs.copy()
         first_layer_attrs["kernel_shape"] = [3, 3]
         first_layer_attrs["strides"] = [stride_sequence[0], stride_sequence[0]]
-        first_layer_attrs["pads"] = orig_pads
+        first_layer_attrs["pads"] = layer_pads[0]
 
         maxpool.attrs.clear()
         maxpool.attrs.update(first_layer_attrs)
@@ -269,7 +290,7 @@ def tidl_convert_maxpool_to_cascaded_maxpool(graph: gs.Graph, onnx_graph: onnx.G
             layer_attrs = base_attrs.copy()
             layer_attrs["kernel_shape"] = [3, 3]
             layer_attrs["strides"] = [stride_sequence[i], stride_sequence[i]]
-            layer_attrs["pads"] = [0, 0, 0, 0] 
+            layer_attrs["pads"] = layer_pads[i]
             
             new_node = gs.Node(
                 op="MaxPool",
