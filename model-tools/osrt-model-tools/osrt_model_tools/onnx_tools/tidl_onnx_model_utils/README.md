@@ -45,7 +45,7 @@ This function modifies the model to:
 3. Handle ArgMax output by casting to UINT8 if it's the final output
 
 <div align="center">
-<img src="../../../../docs/assets/onnx_model_opt.png" width="500">
+<img src="../../../../../docs/assets/onnx_model_opt.png" width="500">
 </div>
 
 The figure below shows the conversion of original model with float input to an updated model with 8-bit integer input. The operators inside the dotted box are additional operators added for mean and scale. This model is functionally the same as the original model, but requires lesser memory bandwidth compared original.
@@ -75,7 +75,7 @@ This function modifies the model to:
 3. Apply any specified mean and scale normalization by calline optimize_model_input
 
 <div align="center">
-<img src="../../../../docs/assets/onnx_rgb_to_yuv.png" width="300">
+<img src="../../../../../docs/assets/onnx_rgb_to_yuv.png" width="300">
 </div>
 
 > **Note:** This function currently only supports RGB input models. The convolution layer with name **Conv_YUV_RGB_*** handles the computation of converting the YUV to RGB. If your input is in another colorspace, you will need to update the `weights` and `bias` variables for the Convolution layer either offline or by modifying the code in the `convert_model_to_yuv` function in the `onnx_rgb_to_yuv_convertor.py` file and re-installing osrt-model-tools.

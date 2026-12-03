@@ -239,7 +239,7 @@ For a simple sample application code, refer to [../runtimes/tidl_wrapper/cpp/tid
 TIDL OpenVX Node is the underlying framework based on [TIOVX](https://software-dl.ti.com/jacinto7/esd/processor-sdk-rtos-jacinto7/latest/exports/docs/tiovx/docs/user_guide/index.html). OpenVX framework provides a mechanism to link applications and kernels across different hardware cores of an SoC. TIDL-RT as mentioned above is effectively a wrapper around TIDL OpenVX Node which provides easy to use APIs and abstracts the intricacies of OpenVX interface from the user. Users can choose to directly use OpenVX interface as well and create their own custom application. Some examples demonstrating direct usage of TIDL OpenVX Node are:
 1. [arm-tidl](https://git.ti.com/cgit/processor-sdk-vision/arm-tidl/tree/rt/src/tidl_rt_ovx.c): This is the actual implementation of TIDL-RT which abstracts the OpenVX interface.
 2. [conformance](https://git.ti.com/cgit/processor-sdk-vision/arm-tidl/tree/tiovx_kernels/tidl/test/test_tidl.c): As a part of SDK, TIDL provides some basics conformance test for conforming to OpenVX framework. This can also serve as a simple example of using TIDL OpenVX node.
-3. [vision_apps](https://git.ti.com/cgit/processor-sdk/vision_apps/tree/modules/src/app_tidl_module.c?h=main): These are some out-of-box SDK applications which directly uses TIDL OpenVX Node.
+3. [vision_apps](https://git.ti.com/cgit/processor-sdk/vision_apps/tree/modules/src/app_tidl_module.c): These are some out-of-box SDK applications which directly uses TIDL OpenVX Node.
 
 
 ### ERRORS

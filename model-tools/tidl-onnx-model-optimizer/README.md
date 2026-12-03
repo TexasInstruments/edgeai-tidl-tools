@@ -85,7 +85,7 @@ You can also combine bucket flags with individual optimization flags for fine-gr
 - `EXTENDED_ALL`: More advanced or dependent optimizations, depends on `BASIC_ALL`.
 - `LAYOUT_ALL`: Layout-related optimizations, depends on `EXTENDED_ALL`.
 
-See [ops.py](ops.py) for the full list of buckets and their contents.
+See [tidl_onnx_model_optimizer/ops.py](tidl_onnx_model_optimizer/ops.py) for the full list of buckets and their contents.
 
 ## Operations
 The different optimizations performed are summarized here along with their default flag value (Enabled = True, Disabled = False).
