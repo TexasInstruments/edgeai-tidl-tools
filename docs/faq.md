@@ -10,6 +10,7 @@ This document provides answers to frequently asked questions about using the Edg
     - [What is TIDL?](#what-is-tidl)
     - [Which TI devices are supported?](#which-ti-devices-are-supported)
     - [What frameworks are supported?](#what-frameworks-are-supported)
+    - [I'm coming from the old import/infer config-based workflow — where do I start?](#im-coming-from-the-old-importinfer-config-based-workflow--where-do-i-start)
   - [Setup and Installation](#setup-and-installation)
     - [How do I set up the development environment?](#how-do-i-set-up-the-development-environment)
     - [How do I set up an NFS server on my PC for mounting to a TI SOC?](#how-do-i-set-up-an-nfs-server-on-my-pc-for-mounting-to-a-ti-soc)
@@ -57,6 +58,10 @@ TIDL supports multiple frameworks for model inference:
 - TensorFlow Lite Runtime
 - TVM Runtime
 - TIDL Runtime (native)
+
+### I'm coming from the old import/infer config-based workflow — where do I start?
+
+See [Workflow Migration](./workflow_migration.md). It covers the recommended workflow path, how to translate old `import`/`infer` config files to OSRT compile/infer options, and how to move a fully-offloaded model from OSRT to native TIDL-RT/OpenVX.
 
 ## Setup and Installation
 

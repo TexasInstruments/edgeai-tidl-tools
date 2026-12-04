@@ -49,11 +49,12 @@ The figure below illustrates the workflow of DNN development and deployment on T
   - [User Guide](#user-guide)
     - [1. Getting Started with TIDL](#1-getting-started-with-tidl)
     - [2. Development APIs and Examples](#2-development-apis-and-examples)
-    - [3. Advanced Features](#3-advanced-features)
-    - [4. Model Optimizations](#4-model-optimizations)
-    - [5. Performance Optimization](#5-performance-optimization)
-    - [6. Testing and Validation](#6-testing-and-validation)
-    - [7. Debugging](#7-debugging)
+    - [3. Workflow Migration](#3-workflow-migration)
+    - [4. Advanced Features](#4-advanced-features)
+    - [5. Model Optimizations](#5-model-optimizations)
+    - [6. Performance Optimization](#6-performance-optimization)
+    - [7. Testing and Validation](#7-testing-and-validation)
+    - [8. Debugging](#8-debugging)
   - [Additional Support](#additional-support)
   - [License](#license)
 <!-- /TOC -->
@@ -62,7 +63,7 @@ The figure below illustrates the workflow of DNN development and deployment on T
 <br>
 
 > [!TIP]
-> **New to EdgeAI TIDL Tools?** Head to the **[User Guide](#user-guide)** for a structured learning path — from basic setup to advanced features, debugging, and performance optimization.
+> **New to EdgeAI TIDL Tools?** Head to the **[User Guide](#user-guide)** for a structured learning path — from basic setup to workflow migration, advanced features, debugging, and performance optimization.
 
 > **Note:** This repository features a completely redesigned structure from release `11_02_04_00` onwards compared to previous versions of edgeai-tidl-tools. For details on the structural changes, migration guidance, and how to still access the older repository structure, please refer to the [Repository Structure Changes](./docs/repository_structure_change.md) documentation.
 
@@ -233,6 +234,7 @@ This workflow allows for flexible development and deployment scenarios:
 > - For tidlrt, the artifacts are agnostic of the runtime used during compilation and can run any model artifacts as long as all nodes are offloaded.
 > - Models compiled via onnxrt can only be used for inference with onnxrt and tidlrt
 > - Models compiled via tflitert can only be used for inference with tflitert and tidlrt
+> - Coming from the old import/infer config-based workflow, or want to move a fully-offloaded model from OSRT to native TIDL-RT/OpenVX? See [Workflow Migration](docs/workflow_migration.md).
 
 ---
 
@@ -485,7 +487,13 @@ Once you understand the basics, explore how to integrate TIDL into your applicat
 - [C++ Wrapper APIs](runtimes/tidl_wrapper/cpp/README.md): Learn how to use the C++ APIs for inference
 - [C++ Examples](runtimes/examples/cpp/README.md): Study reference C++ applications to understand implementation patterns
 
-### 3. Advanced Features
+### 3. Workflow Migration
+
+If you're coming from the old import/infer config-based workflow, or want to deploy OSRT artifacts to bare-bones TIDL-RT/OpenVX:
+
+- [Workflow Migration](docs/workflow_migration.md): Recommended workflow path, migrating from the old import/infer config-based workflow, and deploying OSRT artifacts to bare-bones TIDL-RT/OpenVX
+
+### 4. Advanced Features
 
 After mastering the basics, explore these topics to leverage advanced features:
 
@@ -495,11 +503,11 @@ After mastering the basics, explore these topics to leverage advanced features:
 - [Vision Transformers](docs/vision_transformers.md): Learn about vision transformer support and limitations
 - [OD Meta Arch](docs/od_meta_arch.md): Understand optimized post-processing for object detection
 
-### 4. Model Optimizations
+### 5. Model Optimizations
 - [tidl-onnx-model-optimizer](model-tools/tidl-onnx-model-optimizer): Optimize ONNX models for TIDL compatibility with 60+ transformation rules. Supports advanced optimizations for attention blocks, quantization, layout conversions, and more.
 - [osrt-model-tools](model-tools/osrt-model-tools): Collection of utilities for ONNX and TensorFlow Lite models, including format conversion (RGB to YUV) and preprocessing utilities.
 
-### 5. Performance Optimization
+### 6. Performance Optimization
 
 Explore these topics to maximize performance and understand some features in depth:
 
@@ -515,7 +523,7 @@ Explore tools and resources for testing and validating your models:
 - [Test Reports](test/reports/README.md): Review detailed test reports for various deep-learning operators across TI devices
 - [Model Validation Best Practices](docs/debugging.md#incorrect-inference-results): Understand how to validate model outputs and troubleshoot accuracy issues
 
-### 7. Debugging
+### 8. Debugging
 
 Finally explore how to troubleshoot.
 

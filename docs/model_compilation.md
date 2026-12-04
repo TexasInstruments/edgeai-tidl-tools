@@ -97,8 +97,6 @@ In case of multiple subgraphs due to unsupported layers, multiple files will be 
 
 A model is considered "fully offloaded" when all of its operations can be executed on the TIDL hardware accelerators without requiring CPU involvement. Fully offloaded models:
 
-- Have better performance and power efficiency
-- Can be used with the TIDL runtime directly
 - Will have a single network binary file and IO descriptor file
 - Show all nodes encapsulated in a single block in the visualization SVG
 
