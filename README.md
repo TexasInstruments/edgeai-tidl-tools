@@ -139,6 +139,7 @@ This modular architecture allows for flexible usage patterns:
 | J721E \| TDA4VM         | :heavy_check_mark:   | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | J721S2 \| TDA4VL \| AM68A | :heavy_check_mark:   | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | J784S4 \| TDA4VH \| AM69A | :heavy_check_mark:   | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| TDA54                     | :heavy_check_mark:   | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | AM62                    | :x:                  | :heavy_check_mark: | :heavy_check_mark: | :x: | :x: |
 </div>
 

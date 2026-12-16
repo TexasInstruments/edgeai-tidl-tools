@@ -58,7 +58,9 @@ class TVMRT:
                         'am67a'  : ['j722s','am67a','tda4aen'],
                         'am68pa' : ['j721e','am68pa','tda4vm'],
                         'am68a'  : ['j721s2','am68a','tda4vl'],
-                        'am69a'  : ['j784s4','am69a','tda4vh']}
+                        'am69a'  : ['j784s4','am69a','tda4vh'],
+                        'tda54'  : ['tda54']
+                       }
 
     def create_import(self, options : dict = None):
         """

@@ -13,7 +13,7 @@ This document provides a comprehensive guide to utilizing multiple DSP cores for
 
 ## Introduction
 
-Certain SoCs, such as J784S4 and J722S, feature multiple DSP cores coupled with Matrix Multiply Accelerators (MMA), which can be leveraged to achieve better performance in terms of throughput and latency. The TIDL framework provides flexible options to utilize these multiple cores effectively:
+Certain SoCs, such as J784S4, J722S and TDA54, feature multiple DSP cores coupled with Matrix Multiply Accelerators (MMA), which can be leveraged to achieve better performance in terms of throughput and latency. The TIDL framework provides flexible options to utilize these multiple cores effectively:
 
 1. **Independent Networks**: Users can treat each DSP as an independent processing unit and schedule different networks on different cores.
 

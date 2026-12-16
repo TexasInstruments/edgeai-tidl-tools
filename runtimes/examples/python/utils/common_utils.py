@@ -5,6 +5,7 @@ SOC_MAP = {
     'J721E'  : ['J721E','AM68PA','TDA4VM'],
     'J721S2' : ['J721S2','AM68A','TDA4VL'],
     'J784S4' : ['J784S4','AM69A','TDA4VH'],
+    'TDA54'  : ['TDA54'],
 }
 
 def get_soc(soc: str) -> str:

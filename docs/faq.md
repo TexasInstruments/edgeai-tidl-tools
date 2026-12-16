@@ -47,6 +47,7 @@ TIDL supports various TI devices including:
 - J721E \| TDA4VM
 - J721S2 \| TDA4VL \| AM68A
 - J784S4 \| TDA4VH \| AM69A
+- TDA54
 - AM62 (without hardware acceleration)
 
 For the most up-to-date information, refer to the [Supported Devices and Compatibility](../README.md#supported-devices-and-compatibility) section in the main README.

@@ -131,11 +131,11 @@ else
 fi
 
 # Define all supported SOCs
-ALL_SOCS=("AM62" "AM62A" "J721E" "J721S2" "J784S4" "J722S")
+ALL_SOCS=("AM62" "AM62A" "J721E" "J721S2" "J784S4" "J722S" "TDA54")
 SOC=${SOC^^}
 if [ ! -z "$SOC" ];then
     case "$SOC" in
-      AM62|AM62A|J721E|J721S2|J784S4|J722S)
+      AM62|AM62A|J721E|J721S2|J784S4|J722S|TDA54)
         ALL_SOCS=("$SOC")
         ;;
       AM68PA|TDA4VM)
@@ -152,7 +152,7 @@ if [ ! -z "$SOC" ];then
         ;;
       *)
         echo "Invalid SOC $SOC defined. Allowed values are:"
-        echo "AM62, AM62A, (J721E or TDA4VM), (J721S2 or TDA4VL or AM68A), (J784S4 or TDA4VH or AM69A) and (J722S or TDA4AEN or AM67A)"
+        echo "AM62, AM62A, (J721E or TDA4VM), (J721S2 or TDA4VL or AM68A), (J784S4 or TDA4VH or AM69A), (J722S or TDA4AEN or AM67A) or TDA54"
         return
         ;;
     esac

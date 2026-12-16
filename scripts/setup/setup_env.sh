@@ -52,7 +52,7 @@ fi
 
 SOC=${SOC^^}
 case "$SOC" in
-  AM62|AM62A|J721S2|J721E|J784S4|J722S)
+  AM62|AM62A|J721S2|J721E|J784S4|J722S|TDA54)
     ;;
   AM68PA|TDA4VM)
     SOC=J721E
@@ -68,7 +68,7 @@ case "$SOC" in
     ;;
   *)
     echo "[ERROR] Invalid SOC $SOC defined"
-    echo "AM62, AM62A, (J721E or TDA4VM), (J721S2 or TDA4VL or AM68A), (J784S4 or TDA4VH or AM69A) and (J722S or TDA4AEN or AM67A)"
+    echo "AM62, AM62A, (J721E or TDA4VM), (J721S2 or TDA4VL or AM68A), (J784S4 or TDA4VH or AM69A), (J722S or TDA4AEN or AM67A) or TDA54"
     return
     ;;
 esac

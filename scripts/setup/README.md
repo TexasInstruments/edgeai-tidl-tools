@@ -46,6 +46,7 @@ export SOC=J721S2
   - J721S2 | TDA4VL  | AM68A
   - J784S4 | TDA4VH  | AM69A
   - J722S  | TDA4AEN | AM67A
+  - TDA54
 
 ### setup_env.sh
 
