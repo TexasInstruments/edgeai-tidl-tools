@@ -12,6 +12,7 @@ This document provides information about model compilation for TIDL framework, i
   - [Identifying Fully Offloaded Models](#identifying-fully-offloaded-models)
 - [Compilation Options](#compilation-options)
   - [General Options](#general-options)
+  - [Precision Modes](#precision-modes)
   - [Optimization Specific Options](#optimization-specific-options)
   - [Quantization Specific Options](#quantization-specific-options)
   - [Object Detection Specific Options](#object-detection-specific-options)
@@ -30,7 +31,7 @@ Model compilation in TIDL is the process of converting and optimizing neural net
 
 1. **Parsing**: Analyzing the model structure to identify operations that can be offloaded on C7x DSP and MMA. See [Supported Operators](./operators.md) for more details on what is supported.
 2. **Graph Optimization**: Internal optimizations applied by TIDL software to enable support and optimize performance 
-3. **Quantization & Calibration**: Converting floating-point operations to fixed-point operations
+3. **Quantization & Calibration**: Converting floating-point operations to fixed-point operations, or to reduced-precision floating-point formats (FP8 and BF16)
 4. **Memory Planning**: Optimizing memory usage and data layout for TI hardware
 
 The compilation process transforms models into a hardware-optimized format that enables efficient inference on TI devices, significantly improving performance and power efficiency compared to running the original models on the CPU.
@@ -56,7 +57,6 @@ When a model is compiled for TIDL acceleration, it generates a set of artifacts 
 artifacts/
     ├── subgraph_0_tidl_net.bin         # Compiled network binary file
     ├── subgraph_0_tidl_io_1.bin        # IO descriptor binary file
-    ├── metadata_1.txt                  # Extra files in case of compilation from OSRT
     ├── metadata_1.txt                  # Extra files in case of compilation from OSRT
     └── tempDir/                        # Temporary directory with additional files
         ├── runtimes_visualization.svg              # Visual representation of the offload
@@ -110,9 +110,22 @@ When compiling models, you can configure various options to control the compilat
 | `tidl_tools_path` | Path to TIDL TOOLS | Valid TIDL TOOLS path | None (Required) | Must point to a valid TIDL tools installation directory |
 | `artifacts_folder` | Path to save the compiled model artifacts | Valid directory path | None (Required) | Directory must exist and be empty |
 | `debug_level` | Level of debug information | 0 - No Debug Prints<br>>= 1 - Compilation debug prints | 0 | Higher values provide more detailed debug information |
-| `tensor_bits` | Bit precision for tensor quantization | 8, 16, 32 | 8 | 32-bit is floating point and not supported for target execution |
+| `tensor_bits` | Bit precision for tensor quantization | 8, 16, 32 | 8 | Interpreted together with `inference_precision_mode`. See [Precision Modes](#precision-modes). 32-bit is floating point and not supported for target execution |
+| `inference_precision_mode` | Selects whether `tensor_bits` is interpreted as a fixed-point or a floating-point precision | 0 - Fixed-point<br>1 - Floating-point | 0 | Mode 1 is supported only on devices with floating-point support (for example, TDA54). If `tensor_bits = 32` is specified with `inference_precision_mode = 0`, the mode is automatically switched to 1 and a warning is issued. See [Precision Modes](#precision-modes) for the supported combinations with `tensor_bits` |
 | `advanced_options:add_data_convert_ops` | Control data conversion layer addition to input outputs | 0 - Do not add dataconvert layer<br>1 - Add data convert at inputs only<br>2 - Add data convert at outputs only<br>3 - Add dataconvert at both inputs and outputs | 0 |  |
 | `ti_internal_nc_flag` | Internal use only | - | - | - |
+
+### Precision Modes
+
+The combination of `tensor_bits` and `inference_precision_mode` determines the numeric format used for the compiled model:
+
+| `tensor_bits` | `inference_precision_mode` | Resulting Precision | Terminology Used in This Document |
+|---------------|----------------------------|---------------------|-----------------------------------|
+| 8 | 0 | 8-bit fixed-point (INT8) | - |
+| 16 | 0 | 16-bit fixed-point (INT16) | - |
+| 8 | 1 | 8-bit floating-point | **FP8** |
+| 16 | 1 | 16-bit brain floating-point (bfloat16) | **BF16** |
+| 32 | 0 or 1 | 32-bit floating-point | Host emulation only; not supported for target execution |
 
 ### Optimization Specific Options
 | Option Name | Description | Allowed Values | Default Value | Notes |
@@ -132,16 +145,16 @@ For detailed explanation of quantization in TIDL, check out [Quantization](./qua
 | Option Name | Description | Allowed Values | Default Value | Notes |
 |------------|-------------|----------------|---------------|---------------------|
 | `accuracy_level` | Level of accuracy optimization | 0, 1, 2, 9 (Integer) | 1 | Higher values prioritize accuracy over performance |
-| `bias_calibration_factor` | Bias Calibration Factor | Float | 0.05 | Contribution used to update the bias in each iteration based on the difference of actual mean with respect to the mean after quantization |
+| `bias_calibration_factor` | Bias Calibration Factor | Float | 0.05 | Contribution used to update the bias in each iteration based on the difference of actual mean with respect to the mean after quantization. Not applicable for FP8 and BF16, as bias calibration is disabled in these configurations |
 | `advanced_options:calibration_frames` | Number of frames to use for calibration | Integer > 0 | 20 | More frames can improve accuracy but increase compilation time. This option is only applicable when `accuracy_level = 1` |
 | `advanced_options:calibration_iterations` | Number of iterations for calibration | Integer > 0 | 50 | More iterations can improve accuracy but increase compilation time. This option is only applicable when `accuracy_level = 1` |
-| `advanced_options:quantization_scale_type` | Type of quantization style to use | 0 - Non-Power of 2<br>1 - Power of 2<br>3 - TFLite Pre-Quantized Model<br>4 - Asymmetric Per-Channel Quantization | 0 | |
-| `advanced_options:mixed_precision_factor` | Factor to enable automatic mixed precision quantization | Float | -1 (Disable) | Setting to to anything other that -1 will enable this feature. This is used to automatically decides which layers to set to 16bit for improving accuracy take a performance degradation hit. This parameter is defined as value = (Acceptable latency with mixed precision / Latency with 8 bit inference). Ex: If acceptable latency for accuracy improvement is 1.2 times the 8 bit inference latency, the automated mixed precision algorithm finds the most optimal layers to set to 16 bits to gain accuracy improvement while making sure performance constraint set is satisfied |
-| `advanced_options:output_feature_16bit_names_list` | List of output names to use 16-bit precision | String | None | For mixed precision |
-| `advanced_options:params_16bit_names_list` | List of output names whose weights to use 16-bit precision. | String | None | For mixed precision parameters |
+| `advanced_options:quantization_scale_type` | Type of quantization style to use | 0 - Non-Power of 2<br>1 - Power of 2<br>3 - TFLite Pre-Quantized Model<br>4 - Asymmetric Per-Channel Quantization | 0 | Not applicable for FP8 and BF16 |
+| `advanced_options:mixed_precision_factor` | Factor to enable automatic mixed precision quantization | Float | -1 (Disable) | Setting to to anything other that -1 will enable this feature. This is used to automatically decides which layers to set to 16bit for improving accuracy take a performance degradation hit. This parameter is defined as value = (Acceptable latency with mixed precision / Latency with 8 bit inference). Ex: If acceptable latency for accuracy improvement is 1.2 times the 8 bit inference latency, the automated mixed precision algorithm finds the most optimal layers to set to 16 bits to gain accuracy improvement while making sure performance constraint set is satisfied. Not applicable for FP8 and BF16 |
+| `advanced_options:output_feature_16bit_names_list` | List of output names to use 16-bit precision | String | None | For mixed precision. With `inference_precision_mode = 0`, the specified layers are computed in 16-bit fixed-point (INT16) instead of 8-bit fixed-point (INT8). With `inference_precision_mode = 1` and `tensor_bits = 8`, the specified layers are computed in BF16 instead of FP8 |
+| `advanced_options:params_16bit_names_list` | List of output names whose weights to use 16-bit precision. | String | None | For mixed precision parameters. Not applicable for FP8 and BF16. |
 | `advanced_options:activation_clipping` | Enable activation clipping | 0-1 (Integer) | 1 | Can reduce quantization error. This option is only applicable when `accuracy_level = 9`|
 | `advanced_options:weight_clipping` | Enable weight clipping | 0-1 (Integer) | 1 | Can reduce quantization error. This option is only applicable when `accuracy_level = 9` |
-| `advanced_options:bias_calibration` | Enable bias calibration | 0-1 (Integer) | 1 | Can reduce quantization error. This option is only applicable when `accuracy_level = 9` |
+| `advanced_options:bias_calibration` | Enable bias calibration | 0-1 (Integer) | 1 | Can reduce quantization error. This option is only applicable when `accuracy_level = 9`. Not applicable for FP8 and BF16 |
 | `advanced_options:channel_wise_quantization` | Enable channel-wise quantization | 0-1 (Integer) | 0 | Can reduce quantization error. This option is only applicable when `accuracy_level = 9` |
 | `advanced_options:quant_params_proto_path` | Path to quantization proto file | Valid file path | None | Allows to configure quantization scales manually by specifying min/max values of outputs. For more information, check out [Quantization Proto](./quantization_proto.md). |
 | `advanced_options:prequantized_model` | Indicate if model is pre-quantized | 0-1 (Integer) | 0 | This enables reading of scales and zero-points from the QDQ models and bypass the need for calibration. Only applicable for ONNX QDQ models. For TFLite models quantization_scale_type = 3 has the same effect |
@@ -165,7 +178,7 @@ For detailed explanation of object detection meta architecture, check out [OD Me
 ### Multi Subgraph Specific Options
 | Option Name | Description | Allowed Values | Default Value | Notes |
 |------------|-------------|----------------|---------------|---------------------|
-| `max_num_subgraphs` | Maximum number of TIDL subgraphs | Integer > 0 | 1 | Cannot exceed system-defined maximum (16). Applicable for only ONNX Runtime and TFLite Runtime. |
+| `max_num_subgraphs` | Maximum number of TIDL subgraphs | Integer > 0 | 16 | Cannot exceed system-defined maximum (16). Applicable for only ONNX Runtime and TFLite Runtime. |
 | `deny_list:layer_type` | List of operators to deny for TIDL acceleration | Comma-separated string | None | Forces specified operators to run on CPU. Applicable for only ONNX Runtime and TFLite Runtime. |
 | `deny_list:layer_name` | List of layer names to deny for TIDL acceleration | Comma-separated string | None | Forces specified layers to run on CPU. Applicable for only ONNX Runtime and TFLite Runtime. |
 | `deny_list` | List of operators to deny for TIDL acceleration | Comma-separated string | None | Forces specified operators to run on CPU |
