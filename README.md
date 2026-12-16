@@ -149,15 +149,18 @@ This modular architecture allows for flexible usage patterns:
 
 This section provides information about the compatibility between the **current branch/tag** of EdgeAI TIDL Tools and the SDK versions as well as the runtime versions
 
+> **Note:** This is a tools only branch/tag for host emulation mode and is not aligned with the latest VDK for TDA54
+
 <div align="center">
 
 | Device Family | SDK Version |
 |---------------|-------------|
 | AM62A         | N/A |
-| J722S \| TDA4AEN \| AM67A | [Processor SDK RTOS 11.02.02.04](https://www.ti.com/tool/download/PROCESSOR-SDK-RTOS-J722S/11.02.02.04)<br>[Processor SDK LINUX 11.02.02.05](https://www.ti.com/tool/download/PROCESSOR-SDK-LINUX-J722S/11.02.02.05) |
-| J721E \| TDA4VM | [Processor SDK RTOS 11.02.02.04](https://www.ti.com/tool/download/PROCESSOR-SDK-RTOS-J721E/11.02.02.04)<br>[Processor SDK LINUX 11.02.02.05](https://www.ti.com/tool/download/PROCESSOR-SDK-LINUX-J721E/11.02.02.05) |
-| J721S2 \| TDA4VL \| AM68A | [Processor SDK RTOS 11.02.02.04](https://www.ti.com/tool/download/PROCESSOR-SDK-RTOS-J721S2/11.02.02.04)<br>[Processor SDK LINUX 11.02.02.05](https://www.ti.com/tool/download/PROCESSOR-SDK-LINUX-J721S2/11.02.02.05) |
-| J784S4 \| TDA4VH \| AM69A | [Processor SDK RTOS 11.02.02.04](https://www.ti.com/tool/download/PROCESSOR-SDK-RTOS-J784S4/11.02.02.04)<br>[Processor SDK LINUX 11.02.02.05](https://www.ti.com/tool/download/PROCESSOR-SDK-LINUX-J784S4/11.02.02.05) |
+| J722S \| TDA4AEN \| AM67A | N/A  |
+| J721E \| TDA4VM | N/A  |
+| J721S2 \| TDA4VL \| AM68A | N/A  |
+| J784S4 \| TDA4VH \| AM69A | N/A |
+| TDA54         | [TDA54 TI‑Synopsys Virtualizer Development Kit (VDK)](https://www.ti.com/tool/SNPS-3P-TDA5-VDK)  |
 | AM62          | N/A |
 
 </div>

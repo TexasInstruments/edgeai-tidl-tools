@@ -43,7 +43,7 @@ CURRDIR=`pwd`
 SCRIPTDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 TOOLSDIR=`realpath ${SCRIPTDIR}/../../tools`
 
-SOC=$1
+SOC=TDA54
 
 if [ -z "$SOC" ];then
     echo "[ERROR] SOC not defined"
@@ -52,23 +52,10 @@ fi
 
 SOC=${SOC^^}
 case "$SOC" in
-  AM62|AM62A|J721S2|J721E|J784S4|J722S|TDA54)
-    ;;
-  AM68PA|TDA4VM)
-    SOC=J721E
-    ;;
-  AM68A|TDA4VL)
-    SOC=J721S2
-    ;; 
-  AM69A|TDA4VH)
-    SOC=J784S4
-    ;;
-  AM67A|TDA4AEN)
-    SOC=J722S
+  TDA54)
     ;;
   *)
     echo "[ERROR] Invalid SOC $SOC defined"
-    echo "AM62, AM62A, (J721E or TDA4VM), (J721S2 or TDA4VL or AM68A), (J784S4 or TDA4VH or AM69A), (J722S or TDA4AEN or AM67A) or TDA54"
     return
     ;;
 esac

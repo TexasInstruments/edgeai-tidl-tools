@@ -38,7 +38,7 @@ else
 return
 fi
 
-REL=11_02_20_00
+REL=12_01_00_00
 echo "Version $REL"
 
 CURRDIR=`pwd`
@@ -131,28 +131,16 @@ else
 fi
 
 # Define all supported SOCs
-ALL_SOCS=("AM62" "AM62A" "J721E" "J721S2" "J784S4" "J722S" "TDA54")
+ALL_SOCS=("TDA54")
 SOC=${SOC^^}
 if [ ! -z "$SOC" ];then
     case "$SOC" in
-      AM62|AM62A|J721E|J721S2|J784S4|J722S|TDA54)
+      TDA54)
         ALL_SOCS=("$SOC")
         ;;
-      AM68PA|TDA4VM)
-        ALL_SOCS=("J721E")
-        ;;
-      AM68A|TDA4VL)
-        ALL_SOCS=("J721S2")
-        ;; 
-      AM69A|TDA4VH)
-        ALL_SOCS=("J784S4")
-        ;;
-      AM67A|TDA4AEN)
-        ALL_SOCS=("J722S")
-        ;;
       *)
-        echo "Invalid SOC $SOC defined. Allowed values are:"
-        echo "AM62, AM62A, (J721E or TDA4VM), (J721S2 or TDA4VL or AM68A), (J784S4 or TDA4VH or AM69A), (J722S or TDA4AEN or AM67A) or TDA54"
+        echo "Invalid SOC $SOC defined for this release. Allowed value is:"
+        echo "TDA54"
         return
         ;;
     esac
